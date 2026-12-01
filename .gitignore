@@ -1,0 +1,12 @@
+node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.env.*
+.claude/settings.local.json
+.pytest_cache/
+*.tsbuildinfo
+.claude/

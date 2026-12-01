@@ -1,0 +1,26 @@
+# Render Blueprint: one web service (Docker) + one PostgreSQL database.
+# In Render: New + > Blueprint > pick this repository.
+databases:
+  - name: vanthal-db
+    plan: free
+    databaseName: vanthal
+    user: vanthal
+
+services:
+  - type: web
+    name: vanthal-health
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vanthal-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false        # Render asks you to type it when you create the Blueprint
