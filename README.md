@@ -57,6 +57,27 @@ To regenerate the data, stop the API, delete `backend/vanthal.db`, and start it 
 
 Tests: `cd backend; .venv\Scripts\python -m pytest -q`. Set `TEST_DATABASE_URL` to run them on PostgreSQL.
 
+## Deploy free on Streamlit Community Cloud (recommended)
+
+`streamlit_app.py` is a Streamlit edition of the app. It reuses the backend's data model, data generator
+and metric queries, so the numbers match the React version.
+
+1. At share.streamlit.io: **Create app → Deploy a public app from GitHub**.
+2. Repository `Nouaman-Oubah/vanthal-health`, branch `main`, main file `streamlit_app.py`.
+3. **Advanced settings → Secrets**: `APP_PASSWORD = "choose-a-password"`
+   (optionally `DATABASE_URL = "postgresql://…"` to use PostgreSQL instead of the built-in SQLite file).
+4. Deploy. The first start generates the synthetic data (about 30 seconds).
+
+With SQLite, edits are lost when Streamlit Cloud restarts the app and the demo data is regenerated.
+
+Run it locally:
+```powershell
+python -m venv .venv-st
+.venv-st\Scripts\pip install -r requirements.txt
+.venv-st\Scripts\streamlit run streamlit_app.py
+```
+Put `APP_PASSWORD = "…"` in `.streamlit/secrets.toml` (gitignored) first.
+
 ## Deploy free without a card (Render + Neon)
 
 Render asks for a card before it creates a database or Blueprint, but not for a single web service.
