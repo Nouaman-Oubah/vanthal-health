@@ -58,3 +58,16 @@ def test_receive_purchase_order(client, auth):
     po = client.get("/api/purchase-orders?status=Ordered&page_size=1", headers=auth).json()["items"][0]
     assert client.post(f"/api/purchase-orders/{po['id']}/receive", headers=auth).json()["status"] == "Received"
     assert client.post(f"/api/purchase-orders/{po['id']}/receive", headers=auth).status_code == 409
+
+
+def test_signing_key_persists_without_env(monkeypatch):
+    from app import auth, main
+    from app.db import SessionLocal
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    with SessionLocal() as db:
+        main._load_secret_key(db)
+    first = auth.SECRET_KEY
+    auth.SECRET_KEY = "something-else"          # simulate a fresh process
+    with SessionLocal() as db:
+        main._load_secret_key(db)
+    assert auth.SECRET_KEY == first

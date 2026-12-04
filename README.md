@@ -57,7 +57,19 @@ To regenerate the data, stop the API, delete `backend/vanthal.db`, and start it 
 
 Tests: `cd backend; .venv\Scripts\python -m pytest -q`. Set `TEST_DATABASE_URL` to run them on PostgreSQL.
 
-## Deploy to Render
+## Deploy free without a card (Render + Neon)
+
+Render asks for a card before it creates a database or Blueprint, but not for a single web service.
+So the app runs on Render and the database on Neon (free PostgreSQL, no card, does not expire).
+
+1. At neon.tech, create a project and copy its connection string (`postgresql://…?sslmode=require`).
+2. In Render: **New → Web Service**, pick this repository. Runtime **Docker**, instance type **Free**,
+   health check path `/api/health`.
+3. Add environment variables `DATABASE_URL` (the Neon string) and `ADMIN_PASSWORD`.
+   `SECRET_KEY` is optional: without it the app creates one and stores it in the database.
+4. Deploy. The first start fills the database with synthetic data.
+
+## Deploy to Render with a Blueprint (needs a card on file)
 
 1. Push this repository to GitHub.
 2. In Render: **New + → Blueprint**, pick the repository. `render.yaml` creates the PostgreSQL
@@ -73,6 +85,6 @@ Render's free PostgreSQL expires after 30 days unless upgraded.
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PostgreSQL URL. If unset, SQLite is used. |
-| `SECRET_KEY` | Signs login tokens. Set it in production. |
+| `SECRET_KEY` | Signs login tokens. Optional: if unset, one is generated and kept in the database. |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | The admin account, created or reset on every start. |
 | `CORS_ORIGINS` | Comma-separated origins allowed to call the API (dev: `http://localhost:5173`). |
